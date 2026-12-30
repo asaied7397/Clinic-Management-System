@@ -3,28 +3,31 @@ using ClinicManagementSystem.Application.Exceptions;
 using ClinicManagementSystem.Application.Interfaces.Repositories;
 using ClinicManagementSystem.Application.Interfaces.Services;
 using ClinicManagementSystem.Domain.Entities;
+using AutoMapper;
 
 namespace ClinicManagementSystem.Application.Services;
 
 public class ClinicService : IClinicService
 {
     private readonly IClinicRepository _clinicRepository;
+    private readonly IMapper _mapper;
 
-    public ClinicService(IClinicRepository clinicRepository)
+    public ClinicService(IClinicRepository clinicRepository, IMapper mapper)
     {
         _clinicRepository = clinicRepository;
+        _mapper = mapper;
     }
 
     public async Task<IEnumerable<ClinicDto>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         var clinics = await _clinicRepository.GetAllAsync(cancellationToken);
-        return clinics.Select(ToDto).ToList();
+        return _mapper.Map<IEnumerable<ClinicDto>>(clinics);
     }
 
     public async Task<ClinicDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         var clinic = await _clinicRepository.GetByIdAsync(id, cancellationToken);
-        return clinic is null ? null : ToDto(clinic);
+        return clinic is null ? null : _mapper.Map<ClinicDto>(clinic);
     }
 
     public async Task<ClinicDto> CreateAsync(CreateClinicDto dto, CancellationToken cancellationToken = default)
@@ -35,17 +38,9 @@ public class ClinicService : IClinicService
             throw new DuplicateClinicNameException(name);
         }
 
-        var clinic = new Clinic
-        {
-            Name = name,
-            Specialty = dto.Specialty.Trim(),
-            Location = dto.Location.Trim(),
-            Phone = dto.Phone.Trim(),
-            IsActive = true
-        };
-
+        var clinic = _mapper.Map<Clinic>(dto);
         var createdClinic = await _clinicRepository.AddAsync(clinic, cancellationToken);
-        return ToDto(createdClinic);
+        return _mapper.Map<ClinicDto>(createdClinic);
     }
 
     public async Task<bool> UpdateAsync(int id, UpdateClinicDto dto, CancellationToken cancellationToken = default)
@@ -61,11 +56,7 @@ public class ClinicService : IClinicService
             throw new DuplicateClinicNameException(name);
         }
 
-        clinic.Name = name;
-        clinic.Specialty = dto.Specialty.Trim();
-        clinic.Location = dto.Location.Trim();
-        clinic.Phone = dto.Phone.Trim();
-
+        _mapper.Map(dto, clinic);
         await _clinicRepository.UpdateAsync(clinic, cancellationToken);
         return true;
     }
@@ -95,18 +86,5 @@ public class ClinicService : IClinicService
 
         await _clinicRepository.DeleteAsync(clinic, cancellationToken);
         return true;
-    }
-
-    private static ClinicDto ToDto(Clinic clinic)
-    {
-        return new ClinicDto
-        {
-            Id = clinic.Id,
-            Name = clinic.Name,
-            Specialty = clinic.Specialty,
-            Location = clinic.Location,
-            Phone = clinic.Phone,
-            IsActive = clinic.IsActive
-        };
     }
 }

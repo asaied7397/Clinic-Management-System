@@ -31,29 +31,15 @@ public class ClinicsController : ApplicationController
     [HttpPost]
     public async Task<ActionResult<ClinicDto>> Create(CreateClinicDto dto, CancellationToken cancellationToken)
     {
-        try
-        {
-            var clinic = await _clinicService.CreateAsync(dto, cancellationToken);
-            return CreatedAtAction(nameof(GetById), new { id = clinic.Id }, clinic);
-        }
-        catch (DuplicateClinicNameException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
+        var clinic = await _clinicService.CreateAsync(dto, cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { id = clinic.Id }, clinic);
     }
 
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, UpdateClinicDto dto, CancellationToken cancellationToken)
     {
-        try
-        {
-            var updated = await _clinicService.UpdateAsync(id, dto, cancellationToken);
-            return updated ? NoContent() : NotFound();
-        }
-        catch (DuplicateClinicNameException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
+        var updated = await _clinicService.UpdateAsync(id, dto, cancellationToken);
+        return updated ? NoContent() : NotFound();
     }
 
     [HttpPatch("{id:int}/status")]
@@ -66,14 +52,7 @@ public class ClinicsController : ApplicationController
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
-        try
-        {
-            var deleted = await _clinicService.DeleteAsync(id, cancellationToken);
-            return deleted ? NoContent() : NotFound();
-        }
-        catch (ClinicHasDoctorsException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
+        var deleted = await _clinicService.DeleteAsync(id, cancellationToken);
+        return deleted ? NoContent() : NotFound();
     }
 }

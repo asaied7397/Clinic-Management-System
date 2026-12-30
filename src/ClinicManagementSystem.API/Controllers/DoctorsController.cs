@@ -32,37 +32,15 @@ public class DoctorsController : ApplicationController
     [HttpPost]
     public async Task<ActionResult<DoctorDto>> Create(CreateDoctorDto dto, CancellationToken cancellationToken)
     {
-        try
-        {
-            var doctor = await _doctorService.CreateAsync(dto, cancellationToken);
-            return CreatedAtAction(nameof(GetById), new { id = doctor.Id }, doctor);
-        }
-        catch (DuplicateDoctorException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
-        catch (ClinicNotFoundException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        var doctor = await _doctorService.CreateAsync(dto, cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { id = doctor.Id }, doctor);
     }
 
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, UpdateDoctorDto dto, CancellationToken cancellationToken)
     {
-        try
-        {
-            var updated = await _doctorService.UpdateAsync(id, dto, cancellationToken);
-            return updated ? NoContent() : NotFound();
-        }
-        catch (DuplicateDoctorException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
-        catch (ClinicNotFoundException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        var updated = await _doctorService.UpdateAsync(id, dto, cancellationToken);
+        return updated ? NoContent() : NotFound();
     }
 
     [HttpDelete("{id:int}")]

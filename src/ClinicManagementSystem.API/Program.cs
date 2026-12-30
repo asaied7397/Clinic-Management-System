@@ -2,6 +2,7 @@ using ClinicManagementSystem.Infrastructure;
 using ClinicManagementSystem.Application.Interfaces.Services;
 using ClinicManagementSystem.Application.Services;
 using ClinicManagementSystem.Application.Profiles;
+using ClinicManagementSystem.API.ExceptionHandlers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,11 +13,14 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddInfrastructure(connectionString, builder.Environment.IsDevelopment());
 builder.Services.AddScoped<IClinicService, ClinicService>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-
+builder.Services.AddProblemDetails();
 builder.Services.AddAutoMapper(cfg => { }, typeof(ClinicMappingProfile).Assembly);
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {

@@ -66,7 +66,14 @@ public class ClinicsController : ApplicationController
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
-        var deleted = await _clinicService.DeleteAsync(id, cancellationToken);
-        return deleted ? NoContent() : NotFound();
+        try
+        {
+            var deleted = await _clinicService.DeleteAsync(id, cancellationToken);
+            return deleted ? NoContent() : NotFound();
+        }
+        catch (ClinicHasDoctorsException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
     }
 }

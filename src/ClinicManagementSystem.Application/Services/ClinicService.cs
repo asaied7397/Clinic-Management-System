@@ -84,7 +84,13 @@ public class ClinicService : IClinicService
         if (clinic is null)
             return false;
 
+        if (await _clinicRepository.HasDoctorsAsync(id, cancellationToken))
+        {
+            throw new ClinicHasDoctorsException(id);
+        }
+
         await _clinicRepository.DeleteAsync(clinic, cancellationToken);
+
         return true;
     }
 }

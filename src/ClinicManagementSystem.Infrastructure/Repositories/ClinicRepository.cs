@@ -22,4 +22,9 @@ public class ClinicRepository
 
         return await query.AnyAsync(c => c.Name == name, cancellationToken);
     }
+
+    public async Task<bool> HasDoctorsAsync(int clinicId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Doctors.AnyAsync(d => d.ClinicId == clinicId, cancellationToken);
+    }
 }

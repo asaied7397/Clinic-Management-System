@@ -13,4 +13,5 @@ public class Clinic : BaseEntity
     public string Phone { get; set; } = string.Empty;
 
     public bool IsActive { get; set; } = true;
+    public ICollection<Doctor> Doctors { get; set; } = new List<Doctor>();
 }

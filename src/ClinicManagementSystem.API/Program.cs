@@ -11,6 +11,7 @@ builder.Services.AddSwaggerGen();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Database connection string is missing.");
 builder.Services.AddInfrastructure(connectionString, builder.Environment.IsDevelopment());
 builder.Services.AddScoped<IClinicService, ClinicService>();
+builder.Services.AddScoped<IDoctorService, DoctorService>();
 
 
 builder.Services.AddAutoMapper(cfg => { }, typeof(ClinicMappingProfile).Assembly);

@@ -10,6 +10,7 @@ public class ClinicDbContext : DbContext
     }
 
     public DbSet<Clinic> Clinics => Set<Clinic>();
+    public DbSet<Doctor> Doctors => Set<Doctor>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -1,0 +1,19 @@
+using ClinicManagementSystem.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace ClinicManagementSystem.Infrastructure.Persistence;
+
+public class ClinicDbContext : DbContext
+{
+    public ClinicDbContext(DbContextOptions<ClinicDbContext> options) : base(options)
+    {
+    }
+
+    public DbSet<Clinic> Clinics => Set<Clinic>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(ClinicDbContext).Assembly);
+    }
+}

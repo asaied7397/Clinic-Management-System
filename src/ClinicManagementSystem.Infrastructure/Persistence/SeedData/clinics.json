@@ -1,0 +1,23 @@
+[
+  {
+    "name": "Dental Clinic",
+    "specialty": "Dentistry",
+    "location": "Floor 1, Room 101",
+    "phone": "0223456701",
+    "isActive": true
+  },
+  {
+    "name": "Cardiology Clinic",
+    "specialty": "Cardiology",
+    "location": "Floor 2, Room 201",
+    "phone": "0223456702",
+    "isActive": true
+  },
+  {
+    "name": "Dermatology Clinic",
+    "specialty": "Dermatology",
+    "location": "Floor 3, Room 301",
+    "phone": "0223456703",
+    "isActive": true
+  }
+]

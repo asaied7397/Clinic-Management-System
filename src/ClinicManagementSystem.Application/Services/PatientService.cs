@@ -34,7 +34,10 @@ public class PatientService : IPatientService
 
     public async Task<PatientDto?> GetByPhoneAsync(string phone, CancellationToken cancellationToken = default)
     {
-        var patient = await _patientRepository.GetByPhoneAsync(phone.Trim(), cancellationToken);
+        phone = phone.Trim();
+
+        var patient = await _patientRepository.FirstOrDefaultAsync(p => p.Phone == phone, cancellationToken);
+
         return patient is null ? null : _mapper.Map<PatientDto>(patient);
     }
 
@@ -79,7 +82,9 @@ public class PatientService : IPatientService
             throw new InvalidDateOfBirthException();
         }
 
-        if (await _patientRepository.ExistsByPhoneAsync(phone.Trim(), excludeId, cancellationToken))
+        phone = phone.Trim();
+
+        if (await _patientRepository.AnyAsync(p => p.Phone == phone && (excludeId == null || p.Id != excludeId), cancellationToken))
         {
             throw new DuplicatePatientPhoneException();
         }

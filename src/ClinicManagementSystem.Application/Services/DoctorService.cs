@@ -13,10 +13,7 @@ public class DoctorService : IDoctorService
     private readonly IClinicRepository _clinicRepository;
     private readonly IMapper _mapper;
 
-    public DoctorService(
-        IDoctorRepository doctorRepository,
-        IClinicRepository clinicRepository,
-        IMapper mapper)
+    public DoctorService(IDoctorRepository doctorRepository, IClinicRepository clinicRepository, IMapper mapper)
     {
         _doctorRepository = doctorRepository;
         _clinicRepository = clinicRepository;
@@ -69,14 +66,19 @@ public class DoctorService : IDoctorService
     private async Task<Clinic> ValidateDoctorAsync(string email, string phone, int clinicId, int? excludeId, CancellationToken cancellationToken)
     {
         var clinic = await _clinicRepository.GetByIdAsync(clinicId, cancellationToken);
+
         if (clinic is null)
             throw new ClinicNotFoundException(clinicId);
-        if (await _doctorRepository.ExistsByEmailAsync(email.Trim(), excludeId, cancellationToken))
+
+        email = email.Trim();
+        phone = phone.Trim();
+
+        if (await _doctorRepository.AnyAsync(d => d.Email == email && (excludeId == null || d.Id != excludeId), cancellationToken))
         {
             throw new DuplicateDoctorException("email");
         }
 
-        if (await _doctorRepository.ExistsByPhoneAsync(phone.Trim(), excludeId, cancellationToken))
+        if (await _doctorRepository.AnyAsync(d => d.Phone == phone && (excludeId == null || d.Id != excludeId), cancellationToken))
         {
             throw new DuplicateDoctorException("phone");
         }

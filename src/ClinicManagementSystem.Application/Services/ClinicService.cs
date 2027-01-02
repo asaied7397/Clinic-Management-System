@@ -33,7 +33,7 @@ public class ClinicService : IClinicService
     public async Task<ClinicDto> CreateAsync(CreateClinicDto dto, CancellationToken cancellationToken = default)
     {
         var name = dto.Name.Trim();
-        if (await _clinicRepository.ExistsByNameAsync(name, cancellationToken: cancellationToken))
+        if (await _clinicRepository.AnyAsync(c => c.Name == name, cancellationToken))
         {
             throw new DuplicateClinicNameException(name);
         }
@@ -51,7 +51,7 @@ public class ClinicService : IClinicService
 
         var name = dto.Name.Trim();
 
-        if (await _clinicRepository.ExistsByNameAsync(name, id, cancellationToken))
+        if (await _clinicRepository.AnyAsync(c => c.Name == name && c.Id != id, cancellationToken))
         {
             throw new DuplicateClinicNameException(name);
         }
